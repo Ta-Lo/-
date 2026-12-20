@@ -5,8 +5,8 @@ import pygame
 WINDOW_WIDTH = 640
 WINDOW_HEIGHT = 480
 CELL_SIZE = 20
-GRID_WIDTH = WINDOW_WIDTH // CELL_SIZE  # 32 ячейки
-GRID_HEIGHT = WINDOW_HEIGHT // CELL_SIZE  # 24 ячейки
+GRID_WIDTH = WINDOW_WIDTH // CELL_SIZE
+GRID_HEIGHT = WINDOW_HEIGHT // CELL_SIZE
 
 # Цвета
 BLACK = (0, 0, 0)
@@ -19,7 +19,7 @@ YELLOW = (255, 255, 0)
 FONT_SIZE = 48
 SMALL_FONT_SIZE = 32
 
-# Глобальные объекты Pygame
+# Глобальные объекты (будут инициализированы в main)
 screen = None
 clock = None
 
@@ -32,6 +32,7 @@ class GameObject:
 
     def draw(self):
         pass
+
 
 class Apple(GameObject):
     """Класс яблока — объекта, который поедает змейка."""
@@ -54,6 +55,7 @@ class Apple(GameObject):
         )
         pygame.draw.rect(surface, self.body_color, rect)
 
+
 class Snake(GameObject):
     """Класс змейки, управляющей своим движением и отрисовкой."""
 
@@ -61,7 +63,7 @@ class Snake(GameObject):
         super().__init__()
         self.length = 1
         self.positions = [(WINDOW_WIDTH // 2, WINDOW_HEIGHT // 2)]
-        self.direction = (1, 0)  # движение вправо по умолчанию
+        self.direction = (1, 0)
         self.next_direction = None
         self.body_color = GREEN
         self.last = None
@@ -74,9 +76,7 @@ class Snake(GameObject):
     def move(self):
         head_x, head_y = self.positions[0]
         dx, dy = self.direction
-
         new_head = (head_x + dx * CELL_SIZE, head_y + dy * CELL_SIZE)
-
         self.positions.insert(0, new_head)
 
         if len(self.positions) > self.length:
@@ -94,7 +94,6 @@ class Snake(GameObject):
         )
 
     def draw(self, surface):
-        # Затираем след от удалённого последнего сегмента
         if self.last is not None:
             last_rect = pygame.Rect(
                 (self.last[0], self.last[1]),
@@ -102,7 +101,6 @@ class Snake(GameObject):
             )
             pygame.draw.rect(surface, BLACK, last_rect)
 
-        # Отрисовываем все сегменты змейки
         for position in self.positions:
             rect = pygame.Rect(
                 (position[0], position[1]),
@@ -120,8 +118,8 @@ class Snake(GameObject):
         self.next_direction = None
         self.last = None
 
+
 def handle_keys(game_object):
-    """Обрабатывает нажатия клавиш для изменения направления змейки."""
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             pygame.quit()
@@ -136,8 +134,8 @@ def handle_keys(game_object):
             elif event.key == pygame.K_RIGHT and game_object.direction != (-1, 0):
                 game_object.next_direction = (1, 0)
 
+
 def show_game_over(screen, score, font, small_font, clock):
-    """Показывает экран поражения со счётом и ждёт действия игрока."""
     screen.fill(BLACK)
 
     game_over_text = font.render('Поражение!', True, YELLOW)
@@ -176,21 +174,14 @@ def show_game_over(screen, score, font, small_font, clock):
                 waiting = False
         clock.tick(20)
 
+
 def main():
-    """Основной игровой цикл программы."""
     global screen, clock
 
-    try:
-        pygame.init()
-    except ImportError:
-        print("Ошибка: библиотека pygame не установлена. Установите её командой: pip install pygame")
-        return
-
-    if screen is None:
-        screen = pygame.display.set_mode((WINDOW_WIDTH, WINDOW_HEIGHT))
-        pygame.display.set_caption('Изгиб Питона')
-    if clock is None:
-        clock = pygame.time.Clock()
+    pygame.init()
+    screen = pygame.display.set_mode((WINDOW_WIDTH, WINDOW_HEIGHT))
+    pygame.display.set_caption('Изгиб Питона')
+    clock = pygame.time.Clock()
 
     font = pygame.font.SysFont(None, FONT_SIZE)
     small_font = pygame.font.SysFont(None, SMALL_FONT_SIZE)
@@ -224,6 +215,7 @@ def main():
         apple.draw(screen)
         pygame.display.update()
         clock.tick(20)
+
 
 if __name__ == '__main__':
     main()
