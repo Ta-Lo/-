@@ -1,15 +1,4 @@
-- name: Install dependencies
-  run: |
-    pip install pygame
-    pip install pytest flake8
-
-- name: Run tests
-  env:
-    SDL_VIDEODRIVER: dummy
-    SDL_AUDIODRIVER: dummy
-  run: pytest
 import random
-
 import pygame
 
 # Константы игрового поля
@@ -30,72 +19,45 @@ YELLOW = (255, 255, 0)
 FONT_SIZE = 48
 SMALL_FONT_SIZE = 32
 
-# Глобальные объекты Pygame (инициализируются в main,
-# но могут быть подменены моками в тестах)
+# Глобальные объекты Pygame
 screen = None
 clock = None
 
-
 class GameObject:
-    """Базовый класс для игровых объектов.
-
-    Содержит общие атрибуты позиции и цвета, а также заготовку
-    метода отрисовки.
-    """
+    """Базовый класс для игровых объектов."""
 
     def __init__(self, position=(WINDOW_WIDTH // 2, WINDOW_HEIGHT // 2)):
-        """Инициализирует базовые атрибуты игрового объекта.
-
-        Args:
-            position: координаты объекта на игровом поле (по умолчанию —
-                центр экрана).
-        """
         self.position = position
         self.body_color = None
 
     def draw(self):
-        """Отрисовывает объект на игровом поле.
-
-        Абстрактный метод, предназначенный для переопределения
-        в дочерних классах.
-        """
         pass
-
 
 class Apple(GameObject):
     """Класс яблока — объекта, который поедает змейка."""
 
     def __init__(self):
-        """Инициализирует яблоко: задаёт цвет и случайную позицию."""
         super().__init__()
         self.body_color = RED
         self.randomize_position()
 
     def randomize_position(self):
-        """Устанавливает случайное положение яблока на игровом поле."""
         self.position = (
             random.randint(0, GRID_WIDTH - 1) * CELL_SIZE,
             random.randint(0, GRID_HEIGHT - 1) * CELL_SIZE,
         )
 
     def draw(self, surface):
-        """Отрисовывает яблоко на игровой поверхности.
-
-        Args:
-            surface: поверхность Pygame, на которой рисуется объект.
-        """
         rect = pygame.Rect(
             (self.position[0], self.position[1]),
             (CELL_SIZE, CELL_SIZE),
         )
         pygame.draw.rect(surface, self.body_color, rect)
 
-
 class Snake(GameObject):
     """Класс змейки, управляющей своим движением и отрисовкой."""
 
     def __init__(self):
-        """Инициализирует начальное состояние змейки."""
         super().__init__()
         self.length = 1
         self.positions = [(WINDOW_WIDTH // 2, WINDOW_HEIGHT // 2)]
@@ -105,21 +67,11 @@ class Snake(GameObject):
         self.last = None
 
     def update_direction(self):
-        """Обновляет направление движения змейки.
-
-        Применяет отложенное направление (next_direction), если оно
-        задано, и сбрасывает его.
-        """
         if self.next_direction is not None:
             self.direction = self.next_direction
             self.next_direction = None
 
     def move(self):
-        """Обновляет позицию змейки.
-
-        Добавляет новую голову в начало списка positions и удаляет
-        последний элемент, если длина змейки не увеличилась.
-        """
         head_x, head_y = self.positions[0]
         dx, dy = self.direction
 
@@ -133,11 +85,6 @@ class Snake(GameObject):
             self.last = None
 
     def hit_wall(self):
-        """Проверяет, вышла ли голова змейки за границы поля.
-
-        Returns:
-            True, если голова за пределами игрового поля, иначе False.
-        """
         head_x, head_y = self.get_head_position()
         return (
             head_x < 0
@@ -147,11 +94,6 @@ class Snake(GameObject):
         )
 
     def draw(self, surface):
-        """Отрисовывает змейку на экране, затирая её след.
-
-        Args:
-            surface: поверхность Pygame, на которой рисуется объект.
-        """
         # Затираем след от удалённого последнего сегмента
         if self.last is not None:
             last_rect = pygame.Rect(
@@ -169,33 +111,17 @@ class Snake(GameObject):
             pygame.draw.rect(surface, self.body_color, rect)
 
     def get_head_position(self):
-        """Возвращает позицию головы змейки.
-
-        Returns:
-            Кортеж с координатами первого элемента списка positions.
-        """
         return self.positions[0]
 
     def reset(self):
-        """Сбрасывает змейку в начальное состояние.
-
-        Возвращает длину 1, помещает голову в центр экрана и задаёт
-        направление движения вправо.
-        """
         self.length = 1
         self.positions = [(WINDOW_WIDTH // 2, WINDOW_HEIGHT // 2)]
         self.direction = (1, 0)
         self.next_direction = None
         self.last = None
 
-
 def handle_keys(game_object):
-    """Обрабатывает нажатия клавиш для изменения направления змейки.
-
-    Args:
-        game_object: экземпляр класса Snake, направление которого
-            нужно изменить.
-    """
+    """Обрабатывает нажатия клавиш для изменения направления змейки."""
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             pygame.quit()
@@ -210,17 +136,8 @@ def handle_keys(game_object):
             elif event.key == pygame.K_RIGHT and game_object.direction != (-1, 0):
                 game_object.next_direction = (1, 0)
 
-
 def show_game_over(screen, score, font, small_font, clock):
-    """Показывает экран поражения со счётом и ждёт действия игрока.
-
-    Args:
-        screen: поверхность Pygame для отрисовки.
-        score: количество набранных очков (съеденных яблок).
-        font: крупный шрифт для надписи «Поражение».
-        small_font: мелкий шрифт для счёта и подсказки.
-        clock: объект Clock для ограничения частоты кадров.
-    """
+    """Показывает экран поражения со счётом и ждёт действия игрока."""
     screen.fill(BLACK)
 
     game_over_text = font.render('Поражение!', True, YELLOW)
@@ -249,7 +166,6 @@ def show_game_over(screen, score, font, small_font, clock):
     )
     pygame.display.update()
 
-    # Ждём нажатия клавиши или закрытия окна
     waiting = True
     while waiting:
         for event in pygame.event.get():
@@ -260,12 +176,16 @@ def show_game_over(screen, score, font, small_font, clock):
                 waiting = False
         clock.tick(20)
 
-
 def main():
     """Основной игровой цикл программы."""
     global screen, clock
 
-    pygame.init()
+    try:
+        pygame.init()
+    except ImportError:
+        print("Ошибка: библиотека pygame не установлена. Установите её командой: pip install pygame")
+        return
+
     if screen is None:
         screen = pygame.display.set_mode((WINDOW_WIDTH, WINDOW_HEIGHT))
         pygame.display.set_caption('Изгиб Питона')
@@ -279,16 +199,10 @@ def main():
     apple = Apple()
 
     while True:
-        # Обработка событий клавиатуры
         handle_keys(snake)
-
-        # Обновление направления движения
         snake.update_direction()
-
-        # Движение змейки
         snake.move()
 
-        # Проверка столкновения со стеной
         if snake.hit_wall():
             show_game_over(screen, snake.length - 1, font, small_font, clock)
             snake.reset()
@@ -296,26 +210,20 @@ def main():
             screen.fill(BLACK)
             continue
 
-        # Проверка, съела ли змейка яблоко
         if snake.get_head_position() == apple.position:
             snake.length += 1
             apple.randomize_position()
 
-        # Проверка столкновения змейки с самой собой
         if snake.get_head_position() in snake.positions[1:]:
             show_game_over(screen, snake.length - 1, font, small_font, clock)
             snake.reset()
             apple.randomize_position()
             screen.fill(BLACK)
 
-        # Отрисовка объектов
         snake.draw(screen)
         apple.draw(screen)
-
-        # Обновление экрана
         pygame.display.update()
         clock.tick(20)
-
 
 if __name__ == '__main__':
     main()
