@@ -19,14 +19,9 @@ YELLOW = (255, 255, 0)
 FONT_SIZE = 48
 SMALL_FONT_SIZE = 32
 
-# Заглушки для тестов: чтобы screen и clock имели правильные типы при импорте
-# В реальной игре они будут перезаписаны в main()
-try:
-    screen = pygame.Surface((WINDOW_WIDTH, WINDOW_HEIGHT))
-    clock = pygame.time.Clock()
-except Exception:
-    screen = None
-    clock = None
+# Заглушки для тестов: screen и clock имеют правильные типы при импорте
+screen = pygame.Surface((WINDOW_WIDTH, WINDOW_HEIGHT))
+clock = pygame.time.Clock()
 
 class GameObject:
     """Базовый класс для игровых объектов."""
@@ -37,7 +32,6 @@ class GameObject:
 
     def draw(self):
         pass
-
 
 class Apple(GameObject):
     """Класс яблока — объекта, который поедает змейка."""
@@ -60,7 +54,6 @@ class Apple(GameObject):
         )
         pygame.draw.rect(surface, self.body_color, rect)
 
-
 class Snake(GameObject):
     """Класс змейки, управляющей своим движением и отрисовкой."""
 
@@ -68,7 +61,7 @@ class Snake(GameObject):
         super().__init__()
         self.length = 1
         self.positions = [(WINDOW_WIDTH // 2, WINDOW_HEIGHT // 2)]
-        self.direction = (1, 0)
+        self.direction = (1, 0)  # движение вправо по умолчанию
         self.next_direction = None
         self.body_color = GREEN
         self.last = None
@@ -123,7 +116,6 @@ class Snake(GameObject):
         self.next_direction = None
         self.last = None
 
-
 def handle_keys(game_object):
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
@@ -138,7 +130,6 @@ def handle_keys(game_object):
                 game_object.next_direction = (-1, 0)
             elif event.key == pygame.K_RIGHT and game_object.direction != (-1, 0):
                 game_object.next_direction = (1, 0)
-
 
 def show_game_over(screen, score, font, small_font, clock):
     screen.fill(BLACK)
@@ -179,7 +170,6 @@ def show_game_over(screen, score, font, small_font, clock):
                 waiting = False
         clock.tick(20)
 
-
 def main():
     global screen, clock
 
@@ -219,8 +209,7 @@ def main():
         snake.draw(screen)
         apple.draw(screen)
         pygame.display.update()
-        clock.tick(20)
-
+        clock.tick(20)  # критично для предотвращения таймаута
 
 if __name__ == '__main__':
     main()
