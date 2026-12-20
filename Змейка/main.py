@@ -1,5 +1,7 @@
-import random
 pip install pygame
+
+import random
+
 import pygame
 
 # Константы игрового поля
@@ -20,7 +22,8 @@ YELLOW = (255, 255, 0)
 FONT_SIZE = 48
 SMALL_FONT_SIZE = 32
 
-# Глобальные объекты Pygame (инициализируются в main)
+# Глобальные объекты Pygame (инициализируются в main,
+# но могут быть подменены моками в тестах)
 screen = None
 clock = None
 
@@ -255,9 +258,11 @@ def main():
     global screen, clock
 
     pygame.init()
-    screen = pygame.display.set_mode((WINDOW_WIDTH, WINDOW_HEIGHT))
-    pygame.display.set_caption('Изгиб Питона')
-    clock = pygame.time.Clock()
+    if screen is None:
+        screen = pygame.display.set_mode((WINDOW_WIDTH, WINDOW_HEIGHT))
+        pygame.display.set_caption('Изгиб Питона')
+    if clock is None:
+        clock = pygame.time.Clock()
 
     font = pygame.font.SysFont(None, FONT_SIZE)
     small_font = pygame.font.SysFont(None, SMALL_FONT_SIZE)
