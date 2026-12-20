@@ -1,5 +1,5 @@
 import random
-
+pip install pygame
 import pygame
 
 # Константы игрового поля
