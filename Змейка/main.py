@@ -19,9 +19,14 @@ YELLOW = (255, 255, 0)
 FONT_SIZE = 48
 SMALL_FONT_SIZE = 32
 
-# Глобальные объекты (будут инициализированы в main)
-screen = None
-clock = None
+# Заглушки для тестов: чтобы screen и clock имели правильные типы при импорте
+# В реальной игре они будут перезаписаны в main()
+try:
+    screen = pygame.Surface((WINDOW_WIDTH, WINDOW_HEIGHT))
+    clock = pygame.time.Clock()
+except Exception:
+    screen = None
+    clock = None
 
 class GameObject:
     """Базовый класс для игровых объектов."""
