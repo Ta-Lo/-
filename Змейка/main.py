@@ -1,4 +1,5 @@
 import random
+
 import pygame
 
 # Константы игрового поля
@@ -19,9 +20,11 @@ YELLOW = (255, 255, 0)
 FONT_SIZE = 48
 SMALL_FONT_SIZE = 32
 
-# Заглушки для тестов: screen и clock имеют правильные типы при импорте
-screen = pygame.Surface((WINDOW_WIDTH, WINDOW_HEIGHT))
-clock = pygame.time.Clock()
+# Глобальные объекты Pygame — инициализируются в main(),
+# но могут быть подменены моками в тестах
+screen = None
+clock = None
+
 
 class GameObject:
     """Базовый класс для игровых объектов."""
@@ -32,6 +35,7 @@ class GameObject:
 
     def draw(self):
         pass
+
 
 class Apple(GameObject):
     """Класс яблока — объекта, который поедает змейка."""
@@ -53,6 +57,7 @@ class Apple(GameObject):
             (CELL_SIZE, CELL_SIZE),
         )
         pygame.draw.rect(surface, self.body_color, rect)
+
 
 class Snake(GameObject):
     """Класс змейки, управляющей своим движением и отрисовкой."""
@@ -116,6 +121,7 @@ class Snake(GameObject):
         self.next_direction = None
         self.last = None
 
+
 def handle_keys(game_object):
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
@@ -130,6 +136,7 @@ def handle_keys(game_object):
                 game_object.next_direction = (-1, 0)
             elif event.key == pygame.K_RIGHT and game_object.direction != (-1, 0):
                 game_object.next_direction = (1, 0)
+
 
 def show_game_over(screen, score, font, small_font, clock):
     screen.fill(BLACK)
@@ -170,13 +177,17 @@ def show_game_over(screen, score, font, small_font, clock):
                 waiting = False
         clock.tick(20)
 
+
 def main():
+    """Основной игровой цикл программы."""
     global screen, clock
 
     pygame.init()
-    screen = pygame.display.set_mode((WINDOW_WIDTH, WINDOW_HEIGHT))
-    pygame.display.set_caption('Изгиб Питона')
-    clock = pygame.time.Clock()
+    if screen is None:
+        screen = pygame.display.set_mode((WINDOW_WIDTH, WINDOW_HEIGHT))
+        pygame.display.set_caption('Изгиб Питона')
+    if clock is None:
+        clock = pygame.time.Clock()
 
     font = pygame.font.SysFont(None, FONT_SIZE)
     small_font = pygame.font.SysFont(None, SMALL_FONT_SIZE)
@@ -209,7 +220,8 @@ def main():
         snake.draw(screen)
         apple.draw(screen)
         pygame.display.update()
-        clock.tick(20)  # критично для предотвращения таймаута
+        clock.tick(20)
+
 
 if __name__ == '__main__':
     main()
