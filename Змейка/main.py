@@ -8,7 +8,6 @@
     SDL_VIDEODRIVER: dummy
     SDL_AUDIODRIVER: dummy
   run: pytest
-
 import random
 
 import pygame
