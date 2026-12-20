@@ -20,6 +20,10 @@ YELLOW = (255, 255, 0)
 FONT_SIZE = 48
 SMALL_FONT_SIZE = 32
 
+# Глобальные объекты Pygame (инициализируются в main)
+screen = None
+clock = None
+
 
 class GameObject:
     """Базовый класс для игровых объектов.
@@ -196,7 +200,7 @@ def handle_keys(game_object):
                 game_object.next_direction = (1, 0)
 
 
-def show_game_over(screen, score, font, small_font):
+def show_game_over(screen, score, font, small_font, clock):
     """Показывает экран поражения со счётом и ждёт действия игрока.
 
     Args:
@@ -204,6 +208,7 @@ def show_game_over(screen, score, font, small_font):
         score: количество набранных очков (съеденных яблок).
         font: крупный шрифт для надписи «Поражение».
         small_font: мелкий шрифт для счёта и подсказки.
+        clock: объект Clock для ограничения частоты кадров.
     """
     screen.fill(BLACK)
 
@@ -242,11 +247,13 @@ def show_game_over(screen, score, font, small_font):
                 raise SystemExit
             elif event.type == pygame.KEYDOWN:
                 waiting = False
-        pygame.time.Clock().tick(20)
+        clock.tick(20)
 
 
 def main():
     """Основной игровой цикл программы."""
+    global screen, clock
+
     pygame.init()
     screen = pygame.display.set_mode((WINDOW_WIDTH, WINDOW_HEIGHT))
     pygame.display.set_caption('Изгиб Питона')
@@ -270,7 +277,7 @@ def main():
 
         # Проверка столкновения со стеной
         if snake.hit_wall():
-            show_game_over(screen, snake.length - 1, font, small_font)
+            show_game_over(screen, snake.length - 1, font, small_font, clock)
             snake.reset()
             apple.randomize_position()
             screen.fill(BLACK)
@@ -283,7 +290,7 @@ def main():
 
         # Проверка столкновения змейки с самой собой
         if snake.get_head_position() in snake.positions[1:]:
-            show_game_over(screen, snake.length - 1, font, small_font)
+            show_game_over(screen, snake.length - 1, font, small_font, clock)
             snake.reset()
             apple.randomize_position()
             screen.fill(BLACK)
